@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Capital Pro - Complete</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.10.3/recharts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        .min-h-screen {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(4px);
+            border-bottom: 1px solid #334155;
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .header-content {
+            max-width: 80rem;
+            margin: 0 auto;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(to right, #10b981, #06b6d4, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+
+        .header-title p {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+            padding: 12px 16px;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #10b981;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* Container */
+        .max-w-7xl {
+            max-width: 80rem;
+            margin: 0 auto;
+            padding: 0 16px;
+            width: 100%;
+        }
+
+        /* Navigation Tabs */
+        .tabs-container {
+            max-width: 80rem;
+            margin: 0 auto;
+            padding: 0 16px;
+            padding-top: 24px;
+            padding-bottom: 8px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: 1px solid #334155;
+            background: #334155;
+            color: #cbd5e1;
+            font-size: 14px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            background: #475569;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(to right, #10b981, #06b6d4);
+            color: white;
+            border: none;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Content */
+        .content-area {
+            max-width: 80rem;
+            margin: 0 auto;
+            padding: 24px 16px;
+            width: 100%;
+            flex: 1;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-bottom: 16px;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .metric-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .metric-card:hover {
+            border-color: #10b981;
+        }
+
+        .metric-label {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .metric-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        /* Stock Items */
+        .stock-item {
+            background: rgba(30, 41, 59, 0.3);
+            border: 1px solid #475569;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .stock-symbol {
+            font-size: 18px;
+            font-weight: 700;
+            color: #06b6d4;
+        }
+
+        .stock-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+
+        .stock-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+
+        .stock-gain {
+            font-size: 14px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .gain-positive {
+            color: #10b981;
+        }
+
+        .gain-negative {
+            color: #ef4444;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            background: #0f172a;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            color: #f1f5f9;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #10b981, #06b6d4);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #334155;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #10b981, #06b6d4);
+            transition: width 0.3s;
+        }
+
+        /* Fund Items */
+        .fund-item {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid #10b981;
+            padding: 16px;
+            border-radius: 8px;
+            flex: 1;
+        }
+
+        .fund-item.crash {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+        }
+
+        .fund-label {
+            color: #cbd5e1;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .fund-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .fund-item.crash .fund-value {
+            color: #ef4444;
+        }
+
+        .fund-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        /* Expert Cards */
+        .expert-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(30, 41, 59, 0.4) 100%);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: all 0.3s;
+        }
+
+        .expert-card:hover {
+            border-color: #06b6d4;
+        }
+
+        .expert-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #06b6d4;
+            margin-bottom: 4px;
+        }
+
+        .expert-title {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .expert-strategy {
+            color: #10b981;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .expert-principles {
+            list-style: none;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        .expert-principles li {
+            margin-bottom: 8px;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .expert-principles li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #10b981;
+        }
+
+        /* Risk Level Cards */
+        .risk-card {
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            display: flex;
+            gap: 16px;
+        }
+
+        .risk-level-1 {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid #3b82f6;
+        }
+
+        .risk-level-2 {
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid #fbbf24;
+        }
+
+        .risk-level-3 {
+            background: rgba(249, 115, 22, 0.1);
+            border: 1px solid #f97316;
+        }
+
+        .risk-level-4 {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+        }
+
+        .risk-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #64748b;
+        }
+
+        .risk-content h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-bottom: 4px;
+        }
+
+        .risk-content p {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin: 4px 0;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(30, 41, 59, 0.5);
+            border-top: 1px solid #334155;
+            padding: 32px 16px;
+            margin-top: 48px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .footer-text {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .footer-warning {
+            font-size: 12px;
+            color: #475569;
+            margin-top: 16px;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        thead tr {
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            padding: 12px;
+            text-align: right;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #475569;
+        }
+
+        tbody tr:hover {
+            background: rgba(30, 41, 59, 0.5);
+        }
+
+        /* Alert */
+        .alert-box {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 4px solid #10b981;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: #10b981;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .fund-split {
+                grid-template-columns: 1fr;
+            }
+
+            .tab-btn {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .flex-col {
+            flex-direction: column;
+        }
+
+        .gap-4 {
+            gap: 16px;
+        }
+
+        .gap-6 {
+            gap: 24px;
+        }
+
+        .mb-4 {
+            margin-bottom: 16px;
+        }
+
+        .mb-6 {
+            margin-bottom: 24px;
+        }
+
+        .mt-4 {
+            margin-top: 16px;
+        }
+
+        .text-sm {
+            font-size: 12px;
+        }
+
+        .text-xs {
+            font-size: 11px;
+        }
+
+        .font-bold {
+            font-weight: 700;
+        }
+
+        .font-semibold {
+            font-weight: 600;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-slate-300 {
+            color: #cbd5e1;
+        }
+
+        .text-slate-400 {
+            color: #94a3b8;
+        }
+
+        .text-slate-200 {
+            color: #e2e8f0;
+        }
+
+        .text-emerald-400 {
+            color: #10b981;
+        }
+
+        .text-amber-400 {
+            color: #fbbf24;
+        }
+
+        .text-blue-400 {
+            color: #60a5fa;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen">
+        <!-- Header -->
+        <div class="sticky-header">
+            <div class="header-content">
+                <div class="header-title">
+                    <h1>Doctor Capital Pro</h1>
+                    <p>20% ذهب + 80% أسهم (Mega Cap + Growth)</p>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-box">
+                        <div class="stat-label">القيمة الإجمالية</div>
+                        <div class="stat-value" id="headerTotal">$0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">صندوق الطوارئ</div>
+                        <div class="stat-value" id="headerEmergency">0 ريال</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div style="background: #1e293b; border-bottom: 1px solid #334155;">
+            <div class="tabs-container">
+                <button class="tab-btn active" onclick="switchTab(event, 'overview')">📊 نظرة عامة</button>
+                <button class="tab-btn" onclick="switchTab(event, 'stocks')">📈 الأسهم</button>
+                <button class="tab-btn" onclick="switchTab(event, 'gold')">🏆 الذهب</button>
+                <button class="tab-btn" onclick="switchTab(event, 'emergency')">🚨 الطوارئ</button>
+                <button class="tab-btn" onclick="switchTab(event, 'growth')">📉 التوقعات</button>
+                <button class="tab-btn" onclick="switchTab(event, 'experts')">💡 الخبراء</button>
+                <button class="tab-btn" onclick="switchTab(event, 'risks')">⚠️ المخاطر</button>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content-area">
+            <!-- OVERVIEW TAB -->
+            <div id="overview" class="tab-content active">
+                <h2 class="text-2xl font-bold text-emerald-400 mb-6">📊 ملخص المحفظة</h2>
+
+                <!-- Key Metrics -->
+                <div class="metrics-grid" id="metricsOverview"></div>
+
+                <div class="grid-2 mb-6">
+                    <!-- Stocks Section -->
+                    <div class="card">
+                        <h3 class="card-title">📈 الأسهم</h3>
+                        <div id="overviewStocks"></div>
+                    </div>
+
+                    <!-- Gold & Liquidity Section -->
+                    <div class="card">
+                        <h3 class="card-title">🏆 الذهب والسيولة</h3>
+                        <div id="overviewGold"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STOCKS TAB -->
+            <div id="stocks" class="tab-content">
+                <h2 class="text-2xl font-bold text-emerald-400 mb-6">📈 الأسهم الحالية</h2>
+
+                <!-- Current Positions -->
+                <div class="card">
+                    <h3 class="card-title">مراكزك الحالية</h3>
+                    <div id="stocksList"></div>
+                </div>
+
+                <!-- Add New Stock -->
+                <div class="card">
+                    <h3 class="card-title">➕ إضافة سهم جديد</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>الرمز</label>
+                            <input type="text" id="newSymbol" placeholder="QQQM">
+                        </div>
+                        <div class="form-group">
+                            <label>عدد الأسهم</label>
+                            <input type="number" id="newShares" placeholder="0.00" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>السعر</label>
+                            <input type="number" id="newPrice" placeholder="0.00" step="0.01">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="addNewStock()" style="width: 100%; margin-top: 16px;">✓ إضافة</button>
+                </div>
+            </div>
+
+            <!-- GOLD TAB -->
+            <div id="gold" class="tab-content">
+                <h2 class="text-2xl font-bold text-amber-400 mb-6">🏆 إدارة الذهب</h2>
+
+                <div class="grid-2">
+                    <!-- Physical Gold -->
+                    <div class="card">
+                        <h3 class="card-title">الذهب الفيزيائي</h3>
+                        <div id="goldItems"></div>
+                        <p class="text-slate-400 text-xs mt-4 pt-4" style="border-top: 1px solid #334155;">
+                            المجموع: <span class="text-amber-400 font-bold" id="totalGoldOz">0 oz</span>
+                        </p>
+                    </div>
+
+                    <!-- Gold Summary -->
+                    <div class="card">
+                        <h3 class="card-title">الملخص</h3>
+                        <div style="background: rgba(251, 191, 36, 0.1); border: 1px solid #fbbf24; padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+                            <p class="text-slate-400 text-xs mb-2">ذهب فيزيائي</p>
+                            <p class="text-amber-400 font-bold text-xl" id="physicalGoldValue">$0</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label>سعر الذهب (USD/oz)</label>
+                            <input type="number" id="goldPrice" value="4089" step="0.01" onchange="updateGoldPrice()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GLDM ETF -->
+                <div class="card">
+                    <h3 class="card-title">GLDM ETF</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>عدد الأسهم</label>
+                            <input type="number" id="gldmShares" value="0" step="0.01" onchange="updateGLDM()">
+                        </div>
+                        <div class="form-group">
+                            <label>السعر</label>
+                            <input type="number" id="gldmPrice" value="80.6" step="0.01" onchange="updateGLDM()">
+                        </div>
+                        <div style="background: rgba(96, 165, 250, 0.1); border: 1px solid #3b82f6; border-radius: 8px; padding: 16px; align-self: flex-end;">
+                            <p class="text-slate-400 text-xs mb-2">القيمة</p>
+                            <p class="text-blue-400 font-bold" id="gldmValue">$0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EMERGENCY FUND TAB -->
+            <div id="emergency" class="tab-content">
+                <h2 class="text-2xl font-bold text-blue-400 mb-6">🚨 صندوق الطوارئ</h2>
+
+                <div class="grid-2 gap-6 mb-6">
+                    <!-- Overview -->
+                    <div class="flex flex-col gap-4">
+                        <h3 class="text-slate-200 font-bold">النظرة العامة</h3>
+                        <div style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.3) 0%, rgba(30, 41, 59, 0) 100%); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 12px; padding: 16px;">
+                            <p class="text-blue-300 text-sm mb-3"><strong>الهدف الإجمالي:</strong> <span id="fundTarget">10000</span> ريال عماني</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="fundProgress" style="width: 20%;"></div>
+                            </div>
+                            <p class="text-slate-400 text-xs mt-3" id="fundPercentage">20% مكتمل</p>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.3) 0%, rgba(30, 41, 59, 0) 100%); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 16px;">
+                            <p class="text-emerald-400 font-bold text-lg" id="fundCurrent">2000 ريال</p>
+                            <p class="text-slate-400 text-xs mt-2">الرصيد الحالي</p>
+                            <p class="text-slate-400 text-xs mt-2">المتبقي: <span id="fundRemaining">8000</span> ريال</p>
+                        </div>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="flex flex-col gap-4">
+                        <h3 class="text-slate-200 font-bold">تفصيل الصندوق</h3>
+                        <div class="fund-item">
+                            <p class="fund-label">🏠 طوارئ عادية</p>
+                            <p class="fund-value">5,000 ريال</p>
+                            <p class="text-slate-400 text-xs mt-2">الأسرة، المنزل، العمل</p>
+                        </div>
+
+                        <div class="fund-item crash">
+                            <p class="fund-label">📉 صندوق انهيار</p>
+                            <p class="fund-value">5,000 ريال</p>
+                            <p class="text-slate-400 text-xs mt-2">عند انهيار 50%+</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Management -->
+                <div class="card">
+                    <h3 class="card-title">📊 إدارة الصندوق</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>الرصيد الحالي</label>
+                            <input type="number" id="emergencyAmount" value="2000" onchange="updateEmergencyFund()">
+                        </div>
+                        <div class="form-group">
+                            <label>الهدف الإجمالي</label>
+                            <input type="number" id="emergencyTarget" value="10000" onchange="updateEmergencyFund()">
+                        </div>
+                        <div class="form-group">
+                            <label>المساهمة الشهرية</label>
+                            <input type="number" id="monthlyContribution" value="0" step="100">
+                        </div>
+                    </div>
+                    <p class="text-slate-400 text-xs mt-4">
+                        ⏱️ الوقت المتبقي: <span id="remainingMonths">∞</span> شهر
+                    </p>
+                </div>
+            </div>
+
+            <!-- GROWTH TAB -->
+            <div id="growth" class="tab-content">
+                <h2 class="text-2xl font-bold text-blue-400 mb-6">📈 توقعات النمو</h2>
+
+                <div class="card">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>معدل النمو السنوي (%)</label>
+                            <input type="number" id="growthRate" value="12" step="0.5">
+                        </div>
+                        <div class="form-group">
+                            <label>عدد السنوات</label>
+                            <input type="number" id="growthYears" value="5" min="1" max="30">
+                        </div>
+                        <div class="form-group">
+                            <label>المساهمة الشهرية</label>
+                            <input type="number" id="monthlyInvestment" value="2978.03" step="0.01">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <table id="growthTable"></table>
+                </div>
+            </div>
+
+            <!-- EXPERTS TAB -->
+            <div id="experts" class="tab-content">
+                <h2 class="text-2xl font-bold text-cyan-400 mb-6">💡 استراتيجيات الخبراء</h2>
+                <div id="expertsList"></div>
+            </div>
+
+            <!-- RISKS TAB -->
+            <div id="risks" class="tab-content">
+                <h2 class="text-2xl font-bold text-red-500 mb-6">⚠️ بروتوكول الانهيار</h2>
+
+                <div id="riskLevels" class="mb-6"></div>
+
+                <div style="background: rgba(59, 130, 246, 0.3); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 12px; padding: 24px; margin-bottom: 24px;">
+                    <h3 class="text-blue-300 font-bold mb-4">🛡️ القواعد الذهبية</h3>
+                    <ul style="list-style: none; color: #bfdbfe; font-size: 14px;">
+                        <li class="flex gap-3 mb-3">
+                            <span>1️⃣</span>
+                            <span><strong>الانضباط:</strong> استثمر في 25-27 بلا استثناء</span>
+                        </li>
+                        <li class="flex gap-3 mb-3">
+                            <span>2️⃣</span>
+                            <span><strong>لا للبيع:</strong> ممنوع البيع في L1-3</span>
+                        </li>
+                        <li class="flex gap-3 mb-3">
+                            <span>3️⃣</span>
+                            <span><strong>صندوق الطوارئ:</strong> عند L4 استخدم صندوق الانهيار</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span>4️⃣</span>
+                            <span><strong>التوثيق:</strong> اكتب سبب كل قرار</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div style="background: rgba(16, 185, 129, 0.3); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 24px;">
+                    <h3 class="text-emerald-300 font-bold mb-3">💚 الحقيقة النهائية</h3>
+                    <p class="text-emerald-200 text-sm">
+                        مع استراتيجية 80% أسهم (Mega Cap + Growth) + 20% ذهب، أنت محمي من الأسوأ وممكّن للأفضل. 
+                        الانهيار 20% يُستعاد في 5 أشهر من الأرباح. الخوف يخلق الفرص.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p class="footer-text">Doctor Capital Pro - النسخة الاحترافية الكاملة</p>
+            <p class="text-slate-400">20% ذهب + 80% أسهم + صندوق طوارئ</p>
+            <p class="footer-warning">⚠️ تنبيه: أداة تنظيم وانضباط، ليست استشارة مالية</p>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA ====================
+        let portfolio = {
+            stocks: [
+                { 
+                    id: 1, 
+                    symbol: 'SOXQ', 
+                    totalShares: 43,
+                    avgCost: 104.1,
+                    currentPrice: 103.4,
+                    category: 'Semiconductors (Growth)',
+                    type: 'growth',
+                    purchases: [{ date: '2026-05-15', shares: 43, price: 104.1 }]
+                },
+                { 
+                    id: 2, 
+                    symbol: 'SMH', 
+                    totalShares: 10,
+                    avgCost: 562,
+                    currentPrice: 609,
+                    category: 'Semiconductors (Mega Cap)',
+                    type: 'megacap',
+                    purchases: [{ date: '2026-04-01', shares: 10, price: 562 }]
+                },
+                { 
+                    id: 3, 
+                    symbol: 'SPUS', 
+                    totalShares: 75.14,
+                    avgCost: 55.58,
+                    currentPrice: 55.88,
+                    category: 'Islamic Equity (Legacy)',
+                    type: 'legacy',
+                    purchases: [
+                        { date: '2026-05-01', shares: 49, price: 53.5 },
+                        { date: '2026-06-15', shares: 26.14, price: 59.5 }
+                    ]
+                }
+            ],
+            gold: {
+                physical: {
+                    items: [
+                        { description: '1 سبيكة 20g عيار 24', grams: 20, karat: 24 },
+                        { description: '4 سبائك 10g عيار 24', grams: 40, karat: 24 },
+                        { description: '1 سبيكة 5g عيار 24', grams: 5, karat: 24 },
+                        { description: '2 جنيه ذهب عيار 21', grams: 16, karat: 21 }
+                    ],
+                    pricePerOz: 4089
+                },
+                gldm: { shares: 0, currentPrice: 80.6 }
+            },
+            cashLiquidity: 63,
+            emergencyFund: {
+                current: 2000,
+                target: 10000,
+                regularEmergency: 5000,
+                crashFund: 5000,
+                monthlyContribution: 0,
+                currency: 'OMR'
+            }
+        };
+
+        const experts = [
+            {
+                name: 'Warren Buffett',
+                title: 'فيلسوف الاستثمار',
+                strategy: 'Value Investing',
+                principles: [
+                    'استثمر في شركات بقيمة جوهرية أقل من سعرها',
+                    'ركز على المدى الطويل (10+ سنوات)',
+                    'اشتري عندما يكون الآخرون خائفين',
+                    'تجنب الديون والعمليات المعقدة'
+                ]
+            },
+            {
+                name: 'Ray Dalio',
+                title: 'مؤسس Bridgewater',
+                strategy: 'All-Weather Portfolio',
+                principles: [
+                    'نوّع عبر الفئات (أسهم، ذهب، سندات)',
+                    '20% ذهب جيدة جداً للتنويع',
+                    'استخدم الرافعة المالية بحذر',
+                    'البيانات والأنماط أهم من الآراء'
+                ]
+            },
+            {
+                name: 'Cathie Wood',
+                title: 'ARK Innovation',
+                strategy: 'Disruptive Innovation',
+                principles: [
+                    'استثمر في التقنيات التخريبية',
+                    'Semiconductors + AI + العملات الرقمية',
+                    'المدى الطويل (5-10 سنوات) ضروري',
+                    'التقلبات طبيعية وضرورية للنمو'
+                ]
+            }
+        ];
+
+        // ==================== CALCULATIONS ====================
+        function calculateGoldOunces() {
+            const GRAMS_PER_OZ = 31.1035;
+            let totalGrams = 0;
+            portfolio.gold.physical.items.forEach(item => {
+                const pureGrams = item.grams * (item.karat / 24);
+                totalGrams += pureGrams;
+            });
+            return (totalGrams / GRAMS_PER_OZ).toFixed(3);
+        }
+
+        function calculateMetrics() {
+            let totalStockValue = 0;
+            let totalStockCost = 0;
+            let totalUnrealized = 0;
+
+            portfolio.stocks.forEach(stock => {
+                const value = stock.totalShares * stock.currentPrice;
+                const cost = stock.totalShares * stock.avgCost;
+                const unrealized = value - cost;
+                totalStockValue += value;
+                totalStockCost += cost;
+                totalUnrealized += unrealized;
+            });
+
+            const goldOz = parseFloat(calculateGoldOunces());
+            const physicalGoldValue = goldOz * portfolio.gold.physical.pricePerOz;
+            const gldmValue = portfolio.gold.gldm.shares * portfolio.gold.gldm.currentPrice;
+            const totalGoldValue = physicalGoldValue + gldmValue;
+
+            const totalValue = totalStockValue + totalGoldValue + portfolio.cashLiquidity;
+            const unrealizedPercent = totalStockCost > 0 ? ((totalUnrealized / totalStockCost) * 100).toFixed(2) : 0;
+
+            return {
+                totalValue: totalValue.toFixed(2),
+                totalStockValue: totalStockValue.toFixed(2),
+                totalCost: totalStockCost.toFixed(2),
+                unrealizedGains: totalUnrealized.toFixed(2),
+                unrealizedPercent,
+                goldOz: goldOz.toFixed(3),
+                physicalGoldValue: physicalGoldValue.toFixed(2),
+                gldmValue: gldmValue.toFixed(2),
+                totalGoldValue: totalGoldValue.toFixed(2),
+                goldAllocation: totalValue > 0 ? ((totalGoldValue / totalValue) * 100).toFixed(2) : 0,
+                stockAllocation: totalValue > 0 ? (100 - ((totalGoldValue / totalValue) * 100)).toFixed(2) : 0
+            };
+        }
+
+        // ==================== RENDERING ====================
+        function render() {
+            const metrics = calculateMetrics();
+            
+            // Update header
+            document.getElementById('headerTotal').textContent = '$' + metrics.totalValue;
+            document.getElementById('headerEmergency').textContent = portfolio.emergencyFund.current + ' ريال';
+
+            renderMetrics();
+            renderOverviewStocks();
+            renderOverviewGold();
+            renderStocksList();
+            renderGoldItems();
+            renderGoldSummary();
+            renderExpertsList();
+            renderRiskLevels();
+            updateEmergencyDisplay();
+        }
+
+        function renderMetrics() {
+            const metrics = calculateMetrics();
+            let html = '';
+
+            const metricData = [
+                { label: 'القيمة الإجمالية', value: '$' + metrics.totalValue },
+                { label: 'الأسهم', value: '$' + metrics.totalStockValue, sub: metrics.stockAllocation + '%' },
+                { label: 'أرباح غير محققة', value: '$' + metrics.unrealizedGains, sub: metrics.unrealizedPercent + '%' },
+                { label: 'الذهب', value: metrics.goldOz + ' oz', sub: '$' + metrics.physicalGoldValue },
+                { label: 'السيولة', value: '$' + portfolio.cashLiquidity },
+                { label: 'صندوق الطوارئ', value: portfolio.emergencyFund.current, sub: portfolio.emergencyFund.current + '/' + portfolio.emergencyFund.target }
+            ];
+
+            metricData.forEach(metric => {
+                html += `
+                    <div class="metric-card">
+                        <div class="metric-label">${metric.label}</div>
+                        <div class="metric-value">${metric.value}</div>
+                        ${metric.sub ? `<div class="text-slate-400 text-xs mt-2">${metric.sub}</div>` : ''}
+                    </div>
+                `;
+            });
+
+            document.getElementById('metricsOverview').innerHTML = html;
+        }
+
+        function renderOverviewStocks() {
+            let html = '';
+            portfolio.stocks.forEach(stock => {
+                const value = stock.totalShares * stock.currentPrice;
+                const unrealized = (stock.currentPrice - stock.avgCost) * stock.totalShares;
+                const isPositive = unrealized >= 0;
+
+                html += `
+                    <div class="stock-item">
+                        <div class="stock-header">
+                            <div class="stock-symbol">${stock.symbol}</div>
+                            <div class="stock-value">$${value.toFixed(2)}</div>
+                        </div>
+                        <div class="stock-info">
+                            <span>${stock.totalShares} سهم</span>
+                            <span>${stock.category}</span>
+                        </div>
+                        <div class="stock-gain ${isPositive ? 'gain-positive' : 'gain-negative'}">
+                            ${isPositive ? '+' : ''}${((unrealized / (stock.avgCost * stock.totalShares)) * 100).toFixed(2)}% (${isPositive ? '+' : ''}$${unrealized.toFixed(2)})
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('overviewStocks').innerHTML = html;
+        }
+
+        function renderOverviewGold() {
+            const goldOz = calculateGoldOunces();
+            const goldValue = goldOz * portfolio.gold.physical.pricePerOz;
+            const gldmValue = portfolio.gold.gldm.shares * portfolio.gold.gldm.currentPrice;
+
+            let html = `
+                <div style="margin-bottom: 16px;">
+                    <div style="background: rgba(251, 191, 36, 0.1); border: 1px solid #fbbf24; padding: 12px; border-radius: 8px; margin-bottom: 12px;">
+                        <p class="text-slate-400 text-xs mb-2">ذهب فيزيائي</p>
+                        <p class="text-amber-400 font-bold">${goldOz} oz</p>
+                        <p class="text-slate-400 text-xs">$${goldValue.toFixed(2)}</p>
+                    </div>
+            `;
+
+            if (portfolio.gold.gldm.shares > 0) {
+                html += `
+                    <div style="background: rgba(59, 130, 246, 0.1); border: 1px solid #3b82f6; padding: 12px; border-radius: 8px;">
+                        <p class="text-blue-400 font-bold">${portfolio.gold.gldm.shares} سهم GLDM</p>
+                        <p class="text-slate-400 text-xs">$${gldmValue.toFixed(2)}</p>
+                    </div>
+                `;
+            }
+
+            html += `
+                </div>
+                <div>
+                    <p class="text-slate-400 text-xs mb-2">السيولة</p>
+                    <input type="number" value="${portfolio.cashLiquidity}" onchange="updateCashLiquidity(this.value)" style="width: 100%; padding: 8px; background: #0f172a; border: 1px solid #475569; border-radius: 6px; color: #f1f5f9;">
+                </div>
+            `;
+
+            document.getElementById('overviewGold').innerHTML = html;
+        }
+
+        function renderStocksList() {
+            let html = '';
+            portfolio.stocks.forEach((stock, index) => {
+                const value = stock.totalShares * stock.currentPrice;
+                const unrealized = (stock.currentPrice - stock.avgCost) * stock.totalShares;
+                const isPositive = unrealized >= 0;
+
+                html += `
+                    <div class="stock-item">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                            <div>
+                                <h4 class="stock-symbol">${stock.symbol}</h4>
+                                <p class="text-slate-400 text-xs">${stock.totalShares} سهم • ${stock.category}</p>
+                            </div>
+                            <button class="btn btn-danger" onclick="deleteStock(${index})">حذف</button>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>الأسهم</label>
+                                <input type="number" value="${stock.totalShares}" step="0.01" onchange="updateStockShares(${index}, this.value)">
+                            </div>
+                            <div class="form-group">
+                                <label>متوسط التكلفة</label>
+                                <input type="number" value="${stock.avgCost}" step="0.01" onchange="updateStockAvgCost(${index}, this.value)">
+                            </div>
+                            <div class="form-group">
+                                <label>السعر الحالي</label>
+                                <input type="number" value="${stock.currentPrice}" step="0.01" onchange="updateStockPrice(${index}, this.value)">
+                            </div>
+                            <div style="background: rgba(30, 41, 59, 0.8); border: 1px solid #334155; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; justify-content: flex-end;">
+                                <p class="text-slate-400 text-xs mb-2">الربح/الخسارة</p>
+                                <p class="font-bold ${isPositive ? 'text-emerald-400' : 'text-red-500'}">
+                                    ${isPositive ? '+' : ''}$${unrealized.toFixed(2)}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div style="border-top: 1px solid #334155; padding-top: 12px; margin-top: 12px;">
+                            <p class="text-slate-400 text-xs font-semibold mb-3">سجل الشراء:</p>
+                            <div style="display: grid; gap: 8px; margin-bottom: 12px;">
+                                ${stock.purchases.map((p, i) => `
+                                    <div style="display: flex; justify-content: space-between; background: rgba(30, 41, 59, 0.3); padding: 8px; border-radius: 6px; font-size: 11px;">
+                                        <span style="color: #cbd5e1;">${p.date}: ${p.shares} سهم @ $${p.price}</span>
+                                        <span style="color: #94a3b8;">$${(p.shares * p.price).toFixed(2)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <button class="btn btn-secondary" onclick="toggleAddPurchase(${index})" style="width: 100%;">+ شراء إضافي</button>
+                            <div id="purchase-form-${index}" style="display: none; margin-top: 12px;">
+                                <div class="form-row">
+                                    <input type="date" id="purchase-date-${index}" style="padding: 8px; background: #0f172a; border: 1px solid #475569; border-radius: 6px; color: #f1f5f9;">
+                                    <input type="number" id="purchase-shares-${index}" placeholder="أسهم" step="0.01" style="padding: 8px; background: #0f172a; border: 1px solid #475569; border-radius: 6px; color: #f1f5f9;">
+                                    <input type="number" id="purchase-price-${index}" placeholder="السعر" step="0.01" style="padding: 8px; background: #0f172a; border: 1px solid #475569; border-radius: 6px; color: #f1f5f9;">
+                                </div>
+                                <div style="display: flex; gap: 8px; margin-top: 8px;">
+                                    <button class="btn btn-primary" onclick="addPurchaseRecord(${index})" style="flex: 1;">✓ إضافة</button>
+                                    <button class="btn btn-secondary" onclick="toggleAddPurchase(${index})" style="flex: 1;">✕ إلغاء</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('stocksList').innerHTML = html;
+        }
+
+        function renderGoldItems() {
+            let html = '';
+            portfolio.gold.physical.items.forEach(item => {
+                const pureGrams = item.grams * (item.karat / 24);
+                const oz = pureGrams / 31.1035;
+                const value = oz * portfolio.gold.physical.pricePerOz;
+
+                html += `
+                    <div style="display: flex; justify-content: space-between; background: rgba(30, 41, 59, 0.6); padding: 10px; border-radius: 6px; font-size: 12px; margin-bottom: 8px;">
+                        <span style="color: #cbd5e1;">${item.description}</span>
+                        <span style="color: #fbbf24; font-weight: bold;">$${value.toFixed(2)}</span>
+                    </div>
+                `;
+            });
+            document.getElementById('goldItems').innerHTML = html;
+        }
+
+        function renderGoldSummary() {
+            const goldOz = calculateGoldOunces();
+            const goldValue = goldOz * portfolio.gold.physical.pricePerOz;
+            const gldmValue = portfolio.gold.gldm.shares * portfolio.gold.gldm.currentPrice;
+
+            document.getElementById('totalGoldOz').textContent = goldOz + ' oz';
+            document.getElementById('physicalGoldValue').textContent = '$' + goldValue.toFixed(2);
+            document.getElementById('gldmValue').textContent = '$' + gldmValue.toFixed(2);
+        }
+
+        function renderExpertsList() {
+            let html = '';
+            experts.forEach(expert => {
+                html += `
+                    <div class="expert-card">
+                        <div class="expert-name">${expert.name}</div>
+                        <div class="expert-title">${expert.title}</div>
+                        <div class="expert-strategy">استراتيجية: ${expert.strategy}</div>
+                        <ul class="expert-principles">
+                            ${expert.principles.map(p => `<li>${p}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            });
+            document.getElementById('expertsList').innerHTML = html;
+        }
+
+        function renderRiskLevels() {
+            const levels = [
+                { level: 1, drop: '5%', action: 'مراقبة', details: 'تغيير طبيعي', color: 'risk-level-1' },
+                { level: 2, drop: '10%', action: 'تأهب', details: 'جهز الاستثمار', color: 'risk-level-2' },
+                { level: 3, drop: '15%', action: 'تفعيل DCA', details: 'استثمر بقوة', color: 'risk-level-3' },
+                { level: 4, drop: '50%+', action: 'صندوق الانهيار', details: 'هذا ما ادخرت له!', color: 'risk-level-4' }
+            ];
+
+            let html = '';
+            levels.forEach(level => {
+                html += `
+                    <div class="risk-card ${level.color}">
+                        <div class="risk-number">L${level.level}</div>
+                        <div class="risk-content">
+                            <h3>هبوط ${level.drop}</h3>
+                            <p style="margin: 4px 0;"><strong>${level.action}</strong></p>
+                            <p style="margin: 4px 0;">${level.details}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('riskLevels').innerHTML = html;
+        }
+
+        // ==================== EVENTS ====================
+        function switchTab(event, tabName) {
+            // Remove active class from all tabs and buttons
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            // Add active class to selected tab and button
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'growth') {
+                calculateGrowth();
+            }
+        }
+
+        function updateStockShares(index, value) {
+            portfolio.stocks[index].totalShares = parseFloat(value);
+            saveData();
+            render();
+        }
+
+        function updateStockAvgCost(index, value) {
+            portfolio.stocks[index].avgCost = parseFloat(value);
+            saveData();
+            render();
+        }
+
+        function updateStockPrice(index, value) {
+            portfolio.stocks[index].currentPrice = parseFloat(value);
+            saveData();
+            render();
+        }
+
+        function deleteStock(index) {
+            if (confirm('هل تريد حذف هذا السهم؟')) {
+                portfolio.stocks.splice(index, 1);
+                saveData();
+                render();
+            }
+        }
+
+        function addNewStock() {
+            const symbol = document.getElementById('newSymbol').value.toUpperCase();
+            const shares = parseFloat(document.getElementById('newShares').value);
+            const price = parseFloat(document.getElementById('newPrice').value);
+
+            if (!symbol || !shares || !price) {
+                alert('يرجى ملء جميع الحقول');
+                return;
+            }
+
+            portfolio.stocks.push({
+                id: Date.now(),
+                symbol,
+                totalShares: shares,
+                avgCost: price,
+                currentPrice: price,
+                category: 'جديد',
+                type: 'new',
+                purchases: [{ date: new Date().toISOString().split('T')[0], shares, price }]
+            });
+
+            document.getElementById('newSymbol').value = '';
+            document.getElementById('newShares').value = '';
+            document.getElementById('newPrice').value = '';
+
+            saveData();
+            render();
+        }
+
+        function toggleAddPurchase(index) {
+            const form = document.getElementById(`purchase-form-${index}`);
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+            if (form.style.display === 'block') {
+                document.getElementById(`purchase-date-${index}`).value = new Date().toISOString().split('T')[0];
+            }
+        }
+
+        function addPurchaseRecord(index) {
+            const date = document.getElementById(`purchase-date-${index}`).value;
+            const shares = parseFloat(document.getElementById(`purchase-shares-${index}`).value);
+            const price = parseFloat(document.getElementById(`purchase-price-${index}`).value);
+
+            if (!date || !shares || !price) {
+                alert('يرجى ملء جميع الحقول');
+                return;
+            }
+
+            portfolio.stocks[index].purchases.push({ date, shares, price });
+
+            // إعادة حساب المتوسط
+            const totalCost = portfolio.stocks[index].purchases.reduce((sum, p) => sum + (p.shares * p.price), 0);
+            const totalShares = portfolio.stocks[index].purchases.reduce((sum, p) => sum + p.shares, 0);
+            portfolio.stocks[index].avgCost = totalCost / totalShares;
+            portfolio.stocks[index].totalShares = totalShares;
+
+            toggleAddPurchase(index);
+            saveData();
+            render();
+        }
+
+        function updateGoldPrice() {
+            portfolio.gold.physical.pricePerOz = parseFloat(document.getElementById('goldPrice').value);
+            saveData();
+            render();
+        }
+
+        function updateGLDM() {
+            portfolio.gold.gldm.shares = parseFloat(document.getElementById('gldmShares').value) || 0;
+            portfolio.gold.gldm.currentPrice = parseFloat(document.getElementById('gldmPrice').value) || 0;
+            saveData();
+            render();
+        }
+
+        function updateCashLiquidity(value) {
+            portfolio.cashLiquidity = parseFloat(value) || 0;
+            saveData();
+            render();
+        }
+
+        function updateEmergencyFund() {
+            portfolio.emergencyFund.current = parseInt(document.getElementById('emergencyAmount').value) || 0;
+            portfolio.emergencyFund.target = parseInt(document.getElementById('emergencyTarget').value) || 10000;
+            portfolio.emergencyFund.monthlyContribution = parseFloat(document.getElementById('monthlyContribution').value) || 0;
+            saveData();
+            updateEmergencyDisplay();
+        }
+
+        function updateEmergencyDisplay() {
+            const percent = (portfolio.emergencyFund.current / portfolio.emergencyFund.target) * 100;
+            document.getElementById('fundProgress').style.width = percent + '%';
+            document.getElementById('fundPercentage').textContent = percent.toFixed(1) + '% مكتمل';
+            document.getElementById('fundCurrent').textContent = portfolio.emergencyFund.current + ' ريال';
+            document.getElementById('fundRemaining').textContent = (portfolio.emergencyFund.target - portfolio.emergencyFund.current) + ' ريال';
+            
+            if (portfolio.emergencyFund.monthlyContribution > 0) {
+                const months = Math.ceil((portfolio.emergencyFund.target - portfolio.emergencyFund.current) / portfolio.emergencyFund.monthlyContribution);
+                document.getElementById('remainingMonths').textContent = months;
+            } else {
+                document.getElementById('remainingMonths').textContent = '∞';
+            }
+        }
+
+        function calculateGrowth() {
+            const rate = parseFloat(document.getElementById('growthRate').value) / 100;
+            const years = parseInt(document.getElementById('growthYears').value);
+            const monthly = parseFloat(document.getElementById('monthlyInvestment').value);
+            const metrics = calculateMetrics();
+            let current = parseFloat(metrics.totalValue);
+
+            let html = `
+                <thead>
+                    <tr style="border-bottom: 1px solid #334155;">
+                        <th style="padding: 12px; text-align: right; color: #cbd5e1;">السنة</th>
+                        <th style="padding: 12px; text-align: right; color: #cbd5e1;">القيمة</th>
+                        <th style="padding: 12px; text-align: right; color: #cbd5e1;">الزيادة</th>
+                        <th style="padding: 12px; text-align: right; color: #cbd5e1;">النسبة</th>
+                    </tr>
+                </thead>
+                <tbody>
+            `;
+
+            const initialValue = current;
+            for (let year = 0; year <= years; year++) {
+                for (let month = 0; month < 12; month++) {
+                    current = current * (1 + rate / 12) + monthly;
+                }
+
+                html += `
+                    <tr style="border-bottom: 1px solid #475569;">
+                        <td style="padding: 12px; color: #cbd5e1;">${year}y</td>
+                        <td style="padding: 12px; color: #10b981; font-weight: bold;">$${current.toFixed(2)}</td>
+                        <td style="padding: 12px; color: #06b6d4;">+$${(current - initialValue).toFixed(2)}</td>
+                        <td style="padding: 12px; color: #cbd5e1;">${((current - initialValue) / initialValue * 100).toFixed(2)}%</td>
+                    </tr>
+                `;
+            }
+
+            html += '</tbody>';
+            document.getElementById('growthTable').innerHTML = html;
+        }
+
+        // ==================== STORAGE ====================
+        function saveData() {
+            localStorage.setItem('doctorCapitalData', JSON.stringify(portfolio));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('doctorCapitalData');
+            if (saved) {
+                portfolio = JSON.parse(saved);
+            }
+            render();
+        }
+
+        // ==================== INIT ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+        });
+    </script>
+</body>
+</html>
